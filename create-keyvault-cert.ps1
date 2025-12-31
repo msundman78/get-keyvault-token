@@ -23,8 +23,15 @@ Add-AzKeyVaultCertificate -VaultName $keyVaultName -Name $certificateName -Certi
 $certBase64 = Get-AzKeyVaultSecret -VaultName $keyVaultName -Name $certificateName -AsPlainText
 
 # Create the application (in remote tenant)
-New-AzADApplication -DisplayName $appName -CertValue $certBase64 -EndDate (Get-Date).AddYears(9)
+$app = New-AzADApplication -DisplayName $appName -CertValue $certBase64 -EndDate (Get-Date).AddYears(9)
 
-# Use token with Connect-MgGraph
-$secureAccessToken = $plainAccessToken | ConvertTo-SecureString -AsPlainText -Force
-Connect-MgGraph -AccessToken $secureAccessToken  
+# Get the application details
+Write-Host "Application created with ID: $($app.AppId)"
+Write-Host "Certificate uploaded. You can now use this application to authenticate."
+
+# Note: To connect to Microsoft Graph, you would need to acquire a token using the certificate
+# This would typically be done using the C# code in Program.cs or similar authentication flow
+# Uncomment and modify the following if you have a token:
+# $plainAccessToken = "your-token-here"
+# $secureAccessToken = $plainAccessToken | ConvertTo-SecureString -AsPlainText -Force
+# Connect-MgGraph -AccessToken $secureAccessToken  
